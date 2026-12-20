@@ -1,0 +1,46 @@
+[package]
+name = "rcord"
+version = "0.1.0"
+description = "Bibliothèque Discord en Rust, API inspirée de discord.js, pensée pour la stabilité et une faible consommation RAM/CPU."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme = "../README.md"
+keywords = ["discord", "bot", "discordjs", "voice", "music"]
+categories = ["api-bindings", "asynchronous", "multimedia::audio"]
+
+[features]
+default = ["zlib"]
+# Compression zlib-stream du gateway : ~80 % de bande passante en moins, très peu de CPU.
+zlib = ["dep:flate2"]
+# Vocal + lecteur de musique (DAVE, ffmpeg, yt-dlp).
+voice = ["dep:davey", "dep:aes-gcm", "dep:chacha20poly1305", "tokio/process", "tokio/io-util"]
+
+[dependencies]
+tokio = { version = "1", features = ["rt", "macros", "time", "sync", "net", "signal", "fs"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "multipart", "http2"] }
+tokio-tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+dashmap = "6"
+bitflags = "2"
+thiserror = "2"
+async-trait = "0.1"
+tracing = "0.1"
+fastrand = "2"
+bytes = "1"
+flate2 = { version = "1", optional = true }
+davey = { version = "0.2", optional = true }
+aes-gcm = { version = "0.10", optional = true }
+chacha20poly1305 = { version = "0.10", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "test-util"] }
+# Simulation du « external sender » du gateway vocal pour tester DAVE.
+openmls = "0.8.1"
+openmls_basic_credential = "0.5"
+openmls_rust_crypto = "0.5.1"
+
+[package.metadata.docs.rs]
+all-features = true

@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["rcord", "exemple-bot"]
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
