@@ -1,6 +1,6 @@
 <div align="center">
 
-# rcord
+# Rust.Cord
 
 **Bibliothèque Pour des Bots Discord en Rust.**
 Stable, légère, et livrée avec un module musique (vocal chiffré DAVE).
@@ -41,7 +41,7 @@ async fn main() -> rcord::Result<()> {
 
 ## Sommaire
 
-- [Pourquoi rcord ?](#pourquoi-rcord-)
+- [Pourquoi Rust.Cord ?](#pourquoi-rcord-)
 - [Installation](#installation)
 - [Démarrage rapide](#démarrage-rapide)
 - [Guide](#guide)
@@ -389,13 +389,6 @@ rcord/src
  Discord ──WS──▶ Shard ──(file bornée)──▶ Dispatcher ──▶ cache ──▶ tokio::spawn(handler)
                                               └──▶ VoiceManager ──▶ driver vocal ──UDP──▶ Discord
 ```
-
-## Bot d'exemple
-
-`exemple-bot/` est un bot complet qui sert de démonstration :
-
-- **Général :** `/ping`, `/userinfo`, `/ban` (avec confirmation par bouton et collecteur), `/couleur` (autocomplétion), `/menu`, `/suggestion` (modal), le menu contextuel « Avatar », `!ping`, `!stats` et un message de bienvenue.
-- **Musique :** `/play` (avec autocomplétion de recherche), `/skip`, `/stop`, `/pause`, `/resume`, `/queue`, `/nowplaying`, `/volume`, `/seek`, `/loop`, `/shuffle`, `/remove` et `/leave`, plus l'annonce automatique des titres.
 
 ## Tests
 
