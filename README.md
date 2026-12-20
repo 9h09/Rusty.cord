@@ -41,7 +41,7 @@ async fn main() -> rcord::Result<()> {
 }
 ```
 
-> 📚 **Full documentation:** [🔗• Documentation Link](https://docs-rustcord.vercel.app//en/)
+> 📚 **Full documentation:** [🔗• Documentation Link](https://docs-rustcord.vercel.app/en/)
 
 ## Table of contents
 
