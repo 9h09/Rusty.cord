@@ -1,2 +1,8 @@
 target/
 .env
+docs/node_modules/
+docs/.next/
+docs/out/
+docs/public/_pagefind/
+docs/next-env.d.ts
+*.tsbuildinfo

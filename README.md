@@ -1,14 +1,16 @@
 <div align="center">
 
-# rcord
+# Rust.Cord
 
-**Bibliothèque Pour des Bots Discord en Rust.**
-Stable, légère, et livrée avec un module musique (vocal chiffré DAVE).
+**A Discord library for Rust, with discord.js's API.**
+Stable, lightweight, and shipped with a music module (DAVE-encrypted voice).
 
 ![Rust](https://img.shields.io/badge/rust-1.85%2B-orange?logo=rust)
 ![Discord API](https://img.shields.io/badge/Discord%20API-v10-5865F2?logo=discord&logoColor=white)
 ![Voice](https://img.shields.io/badge/voice-gateway%20v8%20%2B%20DAVE-5865F2)
 ![License](https://img.shields.io/badge/license-MIT-green)
+
+**🇬🇧 English** · 🇫🇷 [Français](README.fr.md)
 
 </div>
 
@@ -23,7 +25,7 @@ struct Bot;
 impl EventHandler for Bot {
     async fn message_create(&self, ctx: Context, msg: Message) {
         if msg.content == "!ping" {
-            let _ = msg.reply(&ctx, "Pong ! 🏓").await;
+            let _ = msg.reply(&ctx, "Pong! 🏓").await;
         }
     }
 }
@@ -39,70 +41,73 @@ async fn main() -> rcord::Result<()> {
 }
 ```
 
-## Sommaire
+> 📚 **Full documentation:** [🔗• Documentation Link](https://docs-rustcord.vercel.app//en/)
 
-- [Pourquoi rcord ?](#pourquoi-rcord-)
+## Table of contents
+
+- [Why Rust.Cord?](#why-rustcord)
 - [Installation](#installation)
-- [Démarrage rapide](#démarrage-rapide)
+- [Quick start](#quick-start)
 - [Guide](#guide)
-  - [Client, intents et événements](#client-intents-et-événements)
-  - [Commandes slash](#commandes-slash)
-  - [Boutons, menus, modals, autocomplétion](#boutons-menus-modals-autocomplétion)
-  - [Collecteurs](#collecteurs)
-  - [Embeds et messages](#embeds-et-messages)
-  - [API REST](#api-rest)
+  - [Client, intents and events](#client-intents-and-events)
+  - [Slash commands](#slash-commands)
+  - [Buttons, menus, modals, autocomplete](#buttons-menus-modals-autocomplete)
+  - [Collectors](#collectors)
+  - [Embeds and messages](#embeds-and-messages)
+  - [REST API](#rest-api)
   - [Cache](#cache)
-  - [Sharding, présence, données partagées](#sharding-présence-données-partagées)
-- [Musique et vocal](#musique-et-vocal)
-- [Correspondance avec discord.js](#correspondance-avec-discordjs)
+  - [Sharding, presence, shared data](#sharding-presence-shared-data)
+- [Music and voice](#music-and-voice)
+- [discord.js mapping](#discordjs-mapping)
 - [Architecture](#architecture)
-- [Bot d'exemple](#bot-dexemple)
 - [Tests](#tests)
-- [Limitations et feuille de route](#limitations-et-feuille-de-route)
-- [Contribuer](#contribuer)
-- [Licence](#licence)
+- [Limitations and roadmap](#limitations-and-roadmap)
+- [Contributing](#contributing)
+- [License](#license)
 
-## Pourquoi rcord ?
+## Why Rust.Cord?
 
-discord.js est excellent, mais un bot Node tourne sur un runtime JavaScript, avec son ramasse-miettes et sa consommation mémoire. rcord reprend son API (noms, logique, builders) dans un binaire Rust natif.
+discord.js is excellent, but a Node bot runs on a JavaScript runtime, with its garbage collector and memory footprint. Rust.Cord brings its API (names, logic, builders) to a native Rust binary.
 
-**Stabilité**
+**Stability**
 
-- Reconnexion automatique avec **RESUME** : aucun événement perdu.
-- Détection des connexions « zombies » : un heartbeat sans réponse déclenche une reconnexion.
-- Les codes de fermeture fatals (token invalide, intents refusés…) arrêtent proprement le bot avec un message clair, au lieu de boucler.
-- **Rate limits REST** respectés : une file séquentielle par route, la limite globale de 50 req/s, et un nouvel essai automatique sur 429/5xx.
-- Les IDENTIFY sont espacés selon `max_concurrency`.
-- **Tolérance aux nouveautés de Discord.** Une valeur d'énumération inconnue devient `Unknown(n)`, un champ inconnu est ignoré, et un payload illisible arrive en `Event::Unknown`. Le shard ne tombe jamais.
-- Chaque événement est traité dans sa propre tâche : un handler lent ou qui panique ne bloque pas le gateway.
-- Arrêt propre sur Ctrl+C / SIGTERM.
+- Automatic reconnection with **RESUME**: no lost events.
+- "Zombie" connection detection: a heartbeat without a reply triggers a reconnection.
+- Fatal close codes (invalid token, disallowed intents…) stop the bot cleanly with a clear message instead of looping.
+- **REST rate limits** respected: one sequential queue per route, the global 50 req/s limit, and automatic retries on 429/5xx.
+- IDENTIFY calls are spaced out according to `max_concurrency`.
+- **Tolerant of new Discord features.** An unknown enum value becomes `Unknown(n)`, an unknown field is ignored, and an unreadable payload arrives as `Event::Unknown`. A shard never goes down.
+- Every event runs in its own task: a slow or panicking handler never blocks the gateway.
+- Clean shutdown on Ctrl+C / SIGTERM.
 
-**Performances**
+**Performance**
 
-- Les IDs sont des `u64` (8 octets, `Copy`), pas des chaînes.
-- Parsing **zéro-copie** du gateway : les données ne sont lues qu'une fois, directement dans leur type final.
-- **Cache opt-in**, et aucun message mis en cache par défaut (c'est le premier poste de RAM de discord.js).
-- Compression **zlib-stream** du gateway.
-- Musique : **une seule tâche par serveur** pour le vocal. Aucune allocation par trame hors DAVE, et une file bornée qui limite ffmpeg à environ 1 s d'avance.
+- IDs are `u64` (8 bytes, `Copy`), not strings.
+- **Zero-copy** gateway parsing: data is read once, straight into its final type.
+- **Opt-in cache**, with no messages cached by default (the biggest RAM consumer in discord.js).
+- **zlib-stream** gateway compression.
+- Music: **a single task per guild** for voice. No per-frame allocation outside DAVE, and a bounded queue keeping ffmpeg about 1 s ahead.
 
 ## Installation
 
-Prérequis : **Rust 1.85+** ([rustup.rs](https://rustup.rs)).
+Requirements: **Rust 1.85+** ([rustup.rs](https://rustup.rs)).
+
+> The project is called **Rust.Cord**. In code, the crate keeps the short name **`rcord`** (`use rcord::prelude::*`).
 
 ```toml
 [dependencies]
-rcord = { git = "https://github.com/TON-PSEUDO/rcord" }
-# avec la musique :
-# rcord = { git = "https://github.com/TON-PSEUDO/rcord", features = ["voice"] }
+rcord = { git = "https://github.com/9h09/Rust.cord" }
+# with music:
+# rcord = { git = "https://github.com/9h09/Rust.cord", features = ["voice"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 
-| Feature | Défaut | Rôle |
+| Feature | Default | Purpose |
 |---|---|---|
-| `zlib` | ✅ | Compression zlib-stream du gateway |
-| `voice` | ❌ | Vocal, chiffrement DAVE, lecteur de musique |
+| `zlib` | ✅ | zlib-stream gateway compression |
+| `voice` | ❌ | Voice, DAVE encryption, music player |
 
-Pour la musique, il faut aussi **[ffmpeg](https://ffmpeg.org/download.html)** et **[yt-dlp](https://github.com/yt-dlp/yt-dlp#installation)** dans le `PATH` (ou leurs chemins dans `VoiceConfig`).
+Music also needs **[ffmpeg](https://ffmpeg.org/download.html)** and **[yt-dlp](https://github.com/yt-dlp/yt-dlp#installation)** in your `PATH` (or their paths set in `VoiceConfig`).
 
 ```bash
 # Debian / Ubuntu
@@ -113,202 +118,202 @@ sudo dnf install ffmpeg yt-dlp
 winget install Gyan.FFmpeg yt-dlp.yt-dlp
 ```
 
-## Démarrage rapide
+## Quick start
 
-1. Crée une application sur le [portail développeur Discord](https://discord.com/developers/applications) et récupère le token du bot.
-2. Si tu en as besoin, active les intents privilégiés (Message Content, Server Members).
-3. Invite le bot avec les scopes `bot` et `applications.commands`.
+1. Create an application on the [Discord developer portal](https://discord.com/developers/applications) and grab the bot token.
+2. If you need them, enable the privileged intents (Message Content, Server Members).
+3. Invite the bot with the `bot` and `applications.commands` scopes.
 
 ```bash
-git clone https://github.com/TON-PSEUDO/rcord && cd rcord
-DISCORD_TOKEN=ton_token DEV_GUILD_ID=id_de_ton_serveur cargo run --release -p exemple-bot
+git clone https://github.com/9h09/Rust.cord && cd Rust.cord
+DISCORD_TOKEN=your_token DEV_GUILD_ID=your_server_id cargo run --release -p exemple-bot
 ```
 
-`DEV_GUILD_ID` enregistre les commandes sur un seul serveur, de façon instantanée. Sans lui, elles sont globales et Discord peut mettre un moment à les afficher.
+`DEV_GUILD_ID` registers the commands on a single server, instantly. Without it they are global, and Discord can take a while to show them.
 
-Logs détaillés : `RUST_LOG=rcord=debug`.
+Detailed logs: `RUST_LOG=rcord=debug`.
 
 ## Guide
 
-### Client, intents et événements
+### Client, intents and events
 
-Chaque `client.on(Events.X, …)` de discord.js devient une méthode du trait `EventHandler`. Toutes sont optionnelles.
+Every discord.js `client.on(Events.X, …)` becomes a method of the `EventHandler` trait. All of them are optional.
 
 ```rust
 #[async_trait]
 impl EventHandler for Bot {
     async fn ready(&self, ctx: Context, ready: Ready) {
-        println!("Connecté en tant que {}", ready.user.tag());
+        println!("Logged in as {}", ready.user.tag());
     }
     async fn guild_member_add(&self, ctx: Context, member: Member) { /* … */ }
     async fn message_update(&self, ctx: Context, old: Option<Message>, new: MessageUpdate) { /* … */ }
     async fn interaction_create(&self, ctx: Context, i: Interaction) { /* … */ }
-    // Reçoit TOUS les événements, y compris ceux qui ne sont pas typés :
+    // Receives EVERY event, including untyped ones:
     async fn raw(&self, ctx: &Context, event: &Event) { /* … */ }
 }
 ```
 
-`old` (ancien message, membre, salon…) vient du cache. Il vaut `None` si la ressource n'y est pas, par exemple les messages quand leur cache est désactivé.
+`old` (previous message, member, channel…) comes from the cache. It is `None` when the resource is not cached, for example messages when their cache is off.
 
-### Commandes slash
+### Slash commands
 
 ```rust
-let ban = CreateCommand::slash("ban", "Bannir un membre")
+let ban = CreateCommand::slash("ban", "Ban a member")
     .default_member_permissions(Permissions::BAN_MEMBERS)
-    .option(CreateCommandOption::user("membre", "Qui ?").required(true))
-    .option(CreateCommandOption::string("raison", "Pourquoi ?").max_length(400));
+    .option(CreateCommandOption::user("member", "Who?").required(true))
+    .option(CreateCommandOption::string("reason", "Why?").max_length(400));
 
-// Au démarrage : remplace toutes les commandes (idempotent, un seul appel).
+// On startup: replaces every command (idempotent, a single call).
 ctx.http.set_global_commands(&[ban]).await?;
 ```
 
-Les builders vérifient les règles de Discord (noms, longueurs, ordre des options requises…) **avant** l'envoi.
+Builders check Discord's rules (names, lengths, required options order…) **before** sending.
 
 ```rust
 async fn interaction_create(&self, ctx: Context, i: Interaction) {
     if i.command_name() == Some("ban") {
-        let opts = i.options();                       // interaction.options
-        let membre = opts.get_user("membre").unwrap(); // getUser
-        let raison = opts.get_string("raison");        // getString
-        let _ = i.reply_ephemeral(&ctx, format!("{} banni", membre.tag())).await;
+        let opts = i.options();                        // interaction.options
+        let member = opts.get_user("member").unwrap(); // getUser
+        let reason = opts.get_string("reason");        // getString
+        let _ = i.reply_ephemeral(&ctx, format!("{} banned", member.tag())).await;
     }
 }
 ```
 
-`defer`, `edit_reply`, `follow_up`, `fetch_reply` et `delete_reply` fonctionnent comme dans discord.js.
+`defer`, `edit_reply`, `follow_up`, `fetch_reply` and `delete_reply` work like in discord.js.
 
-### Boutons, menus, modals, autocomplétion
+### Buttons, menus, modals, autocomplete
 
 ```rust
 let row = ActionRow::buttons([
-    Button::success("ok").label("Valider"),
-    Button::link("https://discord.com").label("Site"),
+    Button::success("ok").label("Confirm"),
+    Button::link("https://discord.com").label("Website"),
 ]);
-i.reply(&ctx, CreateMessage::new().content("Choisis :").component(row)).await?;
+i.reply(&ctx, CreateMessage::new().content("Pick one:").component(row)).await?;
 
-let menu = SelectMenu::string("fruit", [SelectOption::new("Pomme", "pomme")]).placeholder("Un fruit ?");
+let menu = SelectMenu::string("fruit", [SelectOption::new("Apple", "apple")]).placeholder("A fruit?");
 
-let modal = Modal::new("avis", "Ton avis")
-    .input(TextInput::paragraph("texte", "Message").max_length(1000));
+let modal = Modal::new("feedback", "Your feedback")
+    .input(TextInput::paragraph("text", "Message").max_length(1000));
 i.show_modal(&ctx, modal).await?;
-// à la soumission :
-let texte = i.modal_value("texte");
+// on submit:
+let text = i.modal_value("text");
 
-// autocomplétion
+// autocomplete
 if i.is_autocomplete() {
-    i.autocomplete(&ctx, vec![CommandChoice::string("Rouge", "rouge")]).await?;
+    i.autocomplete(&ctx, vec![CommandChoice::string("Red", "red")]).await?;
 }
 ```
 
-Pour les **Components V2** (container, section…), passe le JSON directement : `Component::Raw(serde_json::json!({...}))`.
+For **Components V2** (container, section…), pass the JSON directly: `Component::Raw(serde_json::json!({...}))`.
 
-### Collecteurs
+### Collectors
 
 ```rust
 // awaitMessageComponent
-if let Some(clic) = ctx.await_component(Duration::from_secs(30), move |c| c.user().map(|u| u.id) == Some(auteur)).await {
-    clic.update(&ctx, CreateMessage::new().content("Confirmé !")).await?;
+if let Some(click) = ctx.await_component(Duration::from_secs(30), move |c| c.user().map(|u| u.id) == Some(author)).await {
+    click.update(&ctx, CreateMessage::new().content("Confirmed!")).await?;
 }
 // awaitMessages (max 1)
-let reponse = ctx.await_message(Duration::from_secs(60), |m| m.content.starts_with("oui")).await;
+let answer = ctx.await_message(Duration::from_secs(60), |m| m.content.starts_with("yes")).await;
 ```
 
-Une interaction captée par un collecteur n'est **pas** transmise à `interaction_create`.
+An interaction caught by a collector is **not** passed to `interaction_create`.
 
-### Embeds et messages
+### Embeds and messages
 
 ```rust
 let embed = EmbedBuilder::new()
-    .title("Titre")
-    .description("Texte")
+    .title("Title")
+    .description("Text")
     .color(0x5865F2)
-    .field("Champ", "Valeur", true)
+    .field("Field", "Value", true)
     .thumbnail(user.avatar_url(256))
     .timestamp_now();
 
-msg.reply(&ctx, embed).await?;                    // réponse sans ping
-channel_id.send(&ctx, "Bonjour").await?;          // channel.send
-user_id.dm(&ctx, "Message privé").await?;         // user.send
+msg.reply(&ctx, embed).await?;                    // reply without ping
+channel_id.send(&ctx, "Hello").await?;            // channel.send
+user_id.dm(&ctx, "Private message").await?;       // user.send
 channel_id.send(&ctx, CreateMessage::new()
     .file(CreateAttachment::path("image.png").await?)).await?;
 ```
 
-### API REST
+### REST API
 
-`ctx.http` expose l'API directement (`guild.members.ban`, `channel.bulkDelete`…). Elle accepte une **raison d'audit log** :
+`ctx.http` exposes the API directly (`guild.members.ban`, `channel.bulkDelete`…). It accepts an **audit log reason**:
 
 ```rust
 guild_id.ban(&ctx, user_id, Duration::from_secs(86_400), Some("spam")).await?;
-guild_id.timeout(&ctx, user_id, Duration::from_secs(600), Some("calme-toi")).await?;
+guild_id.timeout(&ctx, user_id, Duration::from_secs(600), Some("calm down")).await?;
 channel_id.bulk_delete_last(&ctx, 50).await?;
-ctx.http.execute_webhook_url("https://discord.com/api/webhooks/…", &"Salut".into()).await?;
+ctx.http.execute_webhook_url("https://discord.com/api/webhooks/…", &"Hi".into()).await?;
 ```
 
-Les erreurs Discord sont typées. Par exemple, `e.discord_code() == Some(50013)` signale des permissions manquantes.
+Discord errors are typed. For example, `e.discord_code() == Some(50013)` means missing permissions.
 
 ### Cache
 
 ```rust
 Client::builder(token, intents)
-    .cache(CacheConfig::none())                   // RAM minimale, tout via l'API
-    .cache(CacheConfig::default())                // serveurs, salons, rôles, membres (défaut)
-    .cache(CacheConfig::default().messages(100))  // + 100 messages/salon (old message dans update/delete)
+    .cache(CacheConfig::none())                   // minimal RAM, everything through the API
+    .cache(CacheConfig::default())                // guilds, channels, roles, members (default)
+    .cache(CacheConfig::default().messages(100))  // + 100 messages per channel (old message in update/delete)
 ```
 
 ```rust
 ctx.cache.guild(guild_id);
 ctx.cache.member_guild_permissions(guild_id, user_id);
-ctx.cache.stats(); // pour surveiller la RAM
+ctx.cache.stats(); // to monitor RAM
 ```
 
-### Sharding, présence, données partagées
+### Sharding, presence, shared data
 
 ```rust
 Client::builder(token, intents)
-    .shards(ShardSpec::Fixed { total: 8, range: 0..4 }) // multi-processus (défaut : automatique)
-    .presence(OnlineStatus::Dnd, Some(Activity::watching("les logs")))
-    .data(MaConfig { db: pool })                        // ctx.data::<MaConfig>()
+    .shards(ShardSpec::Fixed { total: 8, range: 0..4 }) // multi-process (default: automatic)
+    .presence(OnlineStatus::Dnd, Some(Activity::watching("the logs")))
+    .data(MyConfig { db: pool })                        // ctx.data::<MyConfig>()
 ```
 
-`ctx.set_presence(...)`, `ctx.ping()` et `ctx.shutdown()` fonctionnent à tout moment.
+`ctx.set_presence(...)`, `ctx.ping()` and `ctx.shutdown()` work at any time.
 
-## Musique et vocal
+## Music and voice
 
-> Active la feature `voice` et l'intent `GUILD_VOICE_STATES`, et installe ffmpeg et yt-dlp.
+> Enable the `voice` feature and the `GUILD_VOICE_STATES` intent, and install ffmpeg and yt-dlp.
 
 ```rust
 use rcord::voice::Track;
 
 // /play
 let user = i.user().unwrap().id;
-let channel = ctx.voice().user_channel(guild_id, user).expect("rejoins un salon vocal");
+let channel = ctx.voice().user_channel(guild_id, user).expect("join a voice channel");
 let tracks = Track::resolve(ctx.voice().config(), "daft punk around the world").await?;
 let call = ctx.voice().join(guild_id, channel).await?;
 call.enqueue_many(tracks.into_iter().map(|t| t.requested_by(user)));
 ```
 
-`Track::resolve` accepte une recherche texte, un lien (YouTube, SoundCloud, Bandcamp, et [tous les sites gérés par yt-dlp](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)) ou une playlist. `Track::file("musique.mp3")` et `Track::url(url, titre)` (webradio…) existent aussi.
+`Track::resolve` accepts a text search, a link (YouTube, SoundCloud, Bandcamp, and [every site supported by yt-dlp](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)) or a playlist. `Track::file("music.mp3")` and `Track::url(url, title)` (web radio…) exist too.
 
-**Contrôles** (`Call`, clonable) :
+**Controls** (`Call`, cloneable):
 
-| Méthode | Effet |
+| Method | Effect |
 |---|---|
-| `enqueue`, `enqueue_many`, `play_next`, `play_now` | Ajouter à la file |
-| `skip`, `stop`, `pause`, `resume` | Contrôle de lecture |
+| `enqueue`, `enqueue_many`, `play_next`, `play_now` | Add to the queue |
+| `skip`, `stop`, `pause`, `resume` | Playback control |
 | `set_volume(0.0..=2.0)`, `seek(Duration)` | Volume, position |
-| `set_loop(LoopMode::{Off, Track, Queue})`, `shuffle` | Répétition, mélange |
-| `queue`, `remove`, `move_track`, `clear_queue` | Gestion de la file |
-| `now_playing`, `position`, `latency`, `privacy_code` | Infos |
-| `ctx.voice().leave(guild)` | Quitter |
+| `set_loop(LoopMode::{Off, Track, Queue})`, `shuffle` | Repeat, shuffle |
+| `queue`, `remove`, `move_track`, `clear_queue` | Queue management |
+| `now_playing`, `position`, `latency`, `privacy_code` | Info |
+| `ctx.voice().leave(guild)` | Leave |
 
-**Événements** du lecteur, pour annoncer les titres :
+Player **events**, to announce tracks:
 
 ```rust
 let mut events = ctx.voice().events();
 tokio::spawn(async move {
     while let Ok(ev) = events.recv().await {
         match ev {
-            PlayerEvent::TrackStart { guild_id, track } => { /* « En cours : … » */ }
+            PlayerEvent::TrackStart { guild_id, track } => { /* "Now playing: …" */ }
             PlayerEvent::QueueEnd { guild_id } => { /* … */ }
             PlayerEvent::Disconnected { guild_id, reason } => { /* Idle, Alone, Kicked… */ }
             _ => {}
@@ -317,35 +322,35 @@ tokio::spawn(async move {
 });
 ```
 
-**Configuration :**
+**Configuration:**
 
 ```rust
 Client::builder(token, intents).voice(VoiceConfig {
     bitrate_kbps: 128,
-    idle_timeout: Some(Duration::from_secs(300)),  // quitte après 5 min sans musique
-    alone_timeout: Some(Duration::from_secs(120)), // quitte si le salon est vide depuis 2 min
+    idle_timeout: Some(Duration::from_secs(300)),  // leaves after 5 min without music
+    alone_timeout: Some(Duration::from_secs(120)), // leaves if the channel has been empty for 2 min
     ffmpeg_path: "/usr/bin/ffmpeg".into(),
     ..Default::default()
 })
 ```
 
-**Fonctionnement interne :**
+**Under the hood:**
 
-- **Gateway vocal v8** avec reprise de session (`seq_ack`) et UDP.
-- Chiffrement transport `aead_aes256_gcm_rtpsize` (accéléré par le processeur), avec `aead_xchacha20_poly1305_rtpsize` en secours.
-- **DAVE (chiffrement de bout en bout)** : obligatoire sur Discord depuis le 1er mars 2026. Il est implémenté avec la crate [`davey`](https://github.com/Snazzah/davey) (MLS), et rcord gère tout le protocole : opcodes 21 à 31, transitions, récupération après un commit invalide.
-- Les déconnexions sont gérées : bot déplacé, migration de serveur vocal, expulsion.
-- Le décodage et l'encodage Opus sont faits par ffmpeg. Il n'y a pas de libopus à compiler.
-- Le volume et le seek relancent ffmpeg à la position courante, en réutilisant l'URL déjà résolue. C'est presque gratuit en CPU, avec une très courte coupure.
+- **Voice gateway v8** with session resuming (`seq_ack`) and UDP.
+- `aead_aes256_gcm_rtpsize` transport encryption (hardware-accelerated), with `aead_xchacha20_poly1305_rtpsize` as a fallback.
+- **DAVE (end-to-end encryption)**: required by Discord since March 1, 2026. It is implemented with the [`davey`](https://github.com/Snazzah/davey) crate (MLS), and Rust.Cord handles the whole protocol: opcodes 21 to 31, transitions, recovery after an invalid commit.
+- Disconnections are handled: bot moved, voice server migration, kick.
+- Opus decoding and encoding is done by ffmpeg. There is no libopus to compile.
+- Volume and seek restart ffmpeg at the current position, reusing the already resolved URL. It costs almost no CPU, with a very short gap.
 
-> ⚖️ Lire du contenu YouTube via yt-dlp peut enfreindre les conditions d'utilisation de YouTube. Tu es responsable des sources que ton bot diffuse.
+> ⚖️ Playing YouTube content through yt-dlp may break YouTube's terms of service. You are responsible for the sources your bot plays.
 
-## Correspondance avec discord.js
+## discord.js mapping
 
-| discord.js | rcord |
+| discord.js | Rust.Cord |
 |---|---|
 | `new Client({ intents })` + `login()` | `Client::builder(token, intents).build()?.start().await` |
-| `client.on(Events.X, fn)` | méthodes du trait `EventHandler` |
+| `client.on(Events.X, fn)` | `EventHandler` trait methods |
 | `message.reply()` / `channel.send()` | `msg.reply(&ctx, …)` / `channel_id.send(&ctx, …)` |
 | `user.send()` | `user_id.dm(&ctx, …)` |
 | `interaction.reply / deferReply / editReply / followUp` | `reply`, `defer`, `edit_reply`, `follow_up` |
@@ -368,34 +373,27 @@ Client::builder(token, intents).voice(VoiceConfig {
 
 ```
 rcord/src
-├── client.rs        Client, ClientBuilder, Context, EventHandler, dispatch, collecteurs
-├── gateway/         shards WebSocket, heartbeat, RESUME, zlib-stream, événements typés
-├── http/            client REST, rate limits par bucket + global, routes
-├── cache.rs         cache opt-in (DashMap), anciennes valeurs pour les *_update / *_delete
-├── model/           modèles API v10 (IDs u64, enums tolérantes)
-├── builder/         embeds, composants, modals, commandes, réponses d'interaction
-├── ext.rs           méthodes façon discord.js (reply, send, ban, …)
-└── voice/           (feature `voice`)
-    ├── mod.rs        VoiceManager : join/leave, suivi des salons vocaux
-    ├── connection.rs driver : gateway vocal v8 + UDP + horloge 20 ms (1 tâche/serveur)
+├── client.rs        Client, ClientBuilder, Context, EventHandler, dispatch, collectors
+├── gateway/         WebSocket shards, heartbeat, RESUME, zlib-stream, typed events
+├── http/            REST client, per-bucket + global rate limits, routes
+├── cache.rs         opt-in cache (DashMap), old values for *_update / *_delete
+├── model/           API v10 models (u64 IDs, tolerant enums)
+├── builder/         embeds, components, modals, commands, interaction responses
+├── ext.rs           discord.js-style methods (reply, send, ban, …)
+└── voice/           (`voice` feature)
+    ├── mod.rs        VoiceManager: join/leave, voice channel tracking
+    ├── connection.rs driver: voice gateway v8 + UDP + 20 ms clock (1 task per guild)
     ├── crypto.rs     RTP + AES-256-GCM / XChaCha20-Poly1305
-    ├── dave.rs       chiffrement de bout en bout DAVE (MLS)
-    ├── source.rs     pistes, yt-dlp, ffmpeg
-    ├── ogg.rs        démultiplexeur Ogg Opus
-    └── player.rs     Call : file, contrôles, événements
+    ├── dave.rs       DAVE end-to-end encryption (MLS)
+    ├── source.rs     tracks, yt-dlp, ffmpeg
+    ├── ogg.rs        Ogg Opus demuxer
+    └── player.rs     Call: queue, controls, events
 ```
 
 ```
- Discord ──WS──▶ Shard ──(file bornée)──▶ Dispatcher ──▶ cache ──▶ tokio::spawn(handler)
-                                              └──▶ VoiceManager ──▶ driver vocal ──UDP──▶ Discord
+ Discord ──WS──▶ Shard ──(bounded queue)──▶ Dispatcher ──▶ cache ──▶ tokio::spawn(handler)
+                                                └──▶ VoiceManager ──▶ voice driver ──UDP──▶ Discord
 ```
-
-## Bot d'exemple
-
-`exemple-bot/` est un bot complet qui sert de démonstration :
-
-- **Général :** `/ping`, `/userinfo`, `/ban` (avec confirmation par bouton et collecteur), `/couleur` (autocomplétion), `/menu`, `/suggestion` (modal), le menu contextuel « Avatar », `!ping`, `!stats` et un message de bienvenue.
-- **Musique :** `/play` (avec autocomplétion de recherche), `/skip`, `/stop`, `/pause`, `/resume`, `/queue`, `/nowplaying`, `/volume`, `/seek`, `/loop`, `/shuffle`, `/remove` et `/leave`, plus l'annonce automatique des titres.
 
 ## Tests
 
@@ -403,30 +401,30 @@ rcord/src
 cargo test --workspace --all-features
 ```
 
-La suite compte 54 tests unitaires (plus les doctests). Les plus importants :
+The suite has 54 unit tests (plus doctests). The most important ones:
 
-- **Faux gateway Discord** : IDENTIFY, heartbeats, RECONNECT → RESUME, connexion zombie, code fatal 4014.
-- **Faux serveur REST** : nouvel essai sur 429, erreurs API typées.
-- **Faux serveur vocal complet** (WebSocket + UDP) : handshake, découverte d'IP, déchiffrement de chaque paquet RTP, rythme de 20 ms, numéros de séquence, trames de silence, événements du lecteur.
-- **Protocole DAVE de bout en bout** : un faux « external sender » MLS sert d'intermédiaire entre deux participants. Le test déroule les key packages, la proposition, le commit/welcome et la transition, puis vérifie qu'une trame Opus chiffrée par le bot est bien déchiffrée par l'autre participant.
-- Pipeline ffmpeg → Ogg → trames Opus de 20 ms (ce test nécessite ffmpeg).
+- **Fake Discord gateway**: IDENTIFY, heartbeats, RECONNECT → RESUME, zombie connection, fatal code 4014.
+- **Fake REST server**: retry on 429, typed API errors.
+- **Full fake voice server** (WebSocket + UDP): handshake, IP discovery, decryption of every RTP packet, 20 ms pacing, sequence numbers, silence frames, player events.
+- **End-to-end DAVE protocol**: a fake MLS "external sender" sits between two participants. The test runs through key packages, the proposal, commit/welcome and the transition, then checks that an Opus frame encrypted by the bot is decrypted by the other participant.
+- ffmpeg → Ogg → 20 ms Opus frames pipeline (this test needs ffmpeg).
 
-## Limitations et feuille de route
+## Limitations and roadmap
 
-- [ ] Réception audio (enregistrement des utilisateurs)
-- [ ] Modèles typés pour les Components V2 (le JSON brut est déjà possible)
-- [ ] Événements planifiés, AutoMod, sondages, stickers
-- [ ] Binding Node.js (napi-rs) pour écrire ses bots en TypeScript
-- [ ] Publication sur crates.io
+- [ ] Audio receive (recording users)
+- [ ] Typed models for Components V2 (raw JSON already works)
+- [ ] Scheduled events, AutoMod, polls, stickers
+- [ ] Node.js binding (napi-rs) to write bots in TypeScript
+- [ ] Publishing on crates.io
 
-## Contribuer
+## Contributing
 
-Les issues et les pull requests sont les bienvenues. Avant d'envoyer :
+Issues and pull requests are welcome. Before submitting:
 
 ```bash
 cargo fmt --all && cargo clippy --workspace --all-targets --all-features && cargo test --workspace --all-features
 ```
 
-## Licence
+## License
 
-[MIT](LICENSE). DAVE repose sur [`davey`](https://github.com/Snazzah/davey) (MIT, par Snazzah). Projet non affilié à Discord Inc. ni à discord.js.
+[MIT](LICENSE). DAVE relies on [`davey`](https://github.com/Snazzah/davey) (MIT, by Snazzah). Not affiliated with Discord Inc. or discord.js.
