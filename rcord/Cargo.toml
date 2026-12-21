@@ -6,8 +6,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 readme = "../README.md"
-repository = "https://github.com/9h09/Rust.cord"
-homepage = "https://github.com/9h09/Rust.cord"
+repository = "https://github.com/9h09/Rusty.cord"
+homepage = "https://github.com/9h09/Rusty.cord"
 keywords = ["discord", "bot", "discordjs", "voice", "music"]
 categories = ["api-bindings", "asynchronous", "multimedia::audio"]
 
