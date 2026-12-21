@@ -5,10 +5,11 @@
 **Bibliothèque Discord en Rust, avec l'API de discord.js.**
 Stable, légère, et livrée avec un module musique (vocal chiffré DAVE).
 
-![Rust](https://img.shields.io/badge/rust-1.85%2B-orange?logo=rust)
-![Discord API](https://img.shields.io/badge/Discord%20API-v10-5865F2?logo=discord&logoColor=white)
-![Voice](https://img.shields.io/badge/voice-gateway%20v8%20%2B%20DAVE-5865F2)
-![License](https://img.shields.io/badge/license-MIT-green)
+![Stars](https://img.shields.io/github/stars/9h09/Rust.cord?style=for-the-badge&logo=github&label=Stars&cacheSeconds=3600&v=2)
+![Rust](https://img.shields.io/badge/rust-1.85%2B-orange?style=for-the-badge&logo=rust)
+![Discord API](https://img.shields.io/badge/Discord%20API-v10-5865F2?style=for-the-badge&logo=discord&logoColor=white)
+![Voice](https://img.shields.io/badge/voice-gateway%20v8%20%2B%20DAVE-5865F2?style=for-the-badge)
+![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)
 
 🇬🇧 [English](README.md) · **🇫🇷 Français**
 
