@@ -5,6 +5,7 @@
 **A Discord library for Rust, with discord.js's API.**
 Stable, lightweight, and shipped with a music module (DAVE-encrypted voice).
 
+![Stars](https://img.shields.io/github/stars/9h09/Rust.cord?style=for-the-badge&logo=github&label=Stars)
 ![Rust](https://img.shields.io/badge/rust-1.85%2B-orange?logo=rust)
 ![Discord API](https://img.shields.io/badge/Discord%20API-v10-5865F2?logo=discord&logoColor=white)
 ![Voice](https://img.shields.io/badge/voice-gateway%20v8%20%2B%20DAVE-5865F2)
