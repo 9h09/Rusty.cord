@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["rcord", "exemple-bot"]
+members = ["rcord"]
 
 [workspace.package]
 edition = "2021"
