@@ -1,11 +1,11 @@
 <div align="center">
 
-# Rust.Cord
+# Rusty.Cord
 
 **A Discord library for Rust, with discord.js's API.**
 Stable, lightweight, and shipped with a music module (DAVE-encrypted voice).
 
-![Stars](https://img.shields.io/github/stars/9h09/Rust.cord?style=for-the-badge&logo=github&label=Stars&cacheSeconds=3600&v=2)
+![Stars](https://img.shields.io/github/stars/9h09/Rusty.cord?style=for-the-badge&logo=github&label=Stars&cacheSeconds=3600&v=2)
 ![Rust](https://img.shields.io/badge/rust-1.85%2B-orange?style=for-the-badge&logo=rust)
 ![Discord API](https://img.shields.io/badge/Discord%20API-v10-5865F2?style=for-the-badge&logo=discord&logoColor=white)
 ![Voice](https://img.shields.io/badge/voice-gateway%20v8%20%2B%20DAVE-5865F2?style=for-the-badge)
@@ -46,7 +46,7 @@ async fn main() -> rcord::Result<()> {
 
 ## Table of contents
 
-- [Why Rust.Cord?](#why-rustcord)
+- [Why Rusty.cord?](#why-rustcord)
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [Guide](#guide)
@@ -66,9 +66,9 @@ async fn main() -> rcord::Result<()> {
 - [Contributing](#contributing)
 - [License](#license)
 
-## Why Rust.Cord?
+## Why Rusty.Cord?
 
-discord.js is excellent, but a Node bot runs on a JavaScript runtime, with its garbage collector and memory footprint. Rust.Cord brings its API (names, logic, builders) to a native Rust binary.
+discord.js is excellent, but a Node bot runs on a JavaScript runtime, with its garbage collector and memory footprint. Rusty.cord brings its API (names, logic, builders) to a native Rust binary.
 
 **Stability**
 
@@ -93,13 +93,13 @@ discord.js is excellent, but a Node bot runs on a JavaScript runtime, with its g
 
 Requirements: **Rust 1.85+** ([rustup.rs](https://rustup.rs)).
 
-> The project is called **Rust.Cord**. In code, the crate keeps the short name **`rcord`** (`use rcord::prelude::*`).
+> The project is called **Rusty.cord**. In code, the crate keeps the short name **`rcord`** (`use rcord::prelude::*`).
 
 ```toml
 [dependencies]
-rcord = { git = "https://github.com/9h09/Rust.cord" }
+rcord = { git = "https://github.com/9h09/Rusty.cord" }
 # with music:
-# rcord = { git = "https://github.com/9h09/Rust.cord", features = ["voice"] }
+# rcord = { git = "https://github.com/9h09/Rusty.cord", features = ["voice"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 
@@ -126,7 +126,7 @@ winget install Gyan.FFmpeg yt-dlp.yt-dlp
 3. Invite the bot with the `bot` and `applications.commands` scopes.
 
 ```bash
-git clone https://github.com/9h09/Rust.cord && cd Rust.cord
+git clone https://github.com/9h09/Rusty.cord && cd Rusty.cord
 DISCORD_TOKEN=your_token DEV_GUILD_ID=your_server_id cargo run --release -p exemple-bot
 ```
 
@@ -339,7 +339,7 @@ Client::builder(token, intents).voice(VoiceConfig {
 
 - **Voice gateway v8** with session resuming (`seq_ack`) and UDP.
 - `aead_aes256_gcm_rtpsize` transport encryption (hardware-accelerated), with `aead_xchacha20_poly1305_rtpsize` as a fallback.
-- **DAVE (end-to-end encryption)**: required by Discord since March 1, 2026. It is implemented with the [`davey`](https://github.com/Snazzah/davey) crate (MLS), and Rust.Cord handles the whole protocol: opcodes 21 to 31, transitions, recovery after an invalid commit.
+- **DAVE (end-to-end encryption)**: required by Discord since March 1, 2026. It is implemented with the [`davey`](https://github.com/Snazzah/davey) crate (MLS), and Rusty.cord handles the whole protocol: opcodes 21 to 31, transitions, recovery after an invalid commit.
 - Disconnections are handled: bot moved, voice server migration, kick.
 - Opus decoding and encoding is done by ffmpeg. There is no libopus to compile.
 - Volume and seek restart ffmpeg at the current position, reusing the already resolved URL. It costs almost no CPU, with a very short gap.
@@ -348,7 +348,7 @@ Client::builder(token, intents).voice(VoiceConfig {
 
 ## discord.js mapping
 
-| discord.js | Rust.Cord |
+| discord.js | Rusty.cord |
 |---|---|
 | `new Client({ intents })` + `login()` | `Client::builder(token, intents).build()?.start().await` |
 | `client.on(Events.X, fn)` | `EventHandler` trait methods |
