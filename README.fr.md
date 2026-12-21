@@ -1,11 +1,11 @@
 <div align="center">
 
-# Rust.Cord
+# Rusty.cord
 
 **Bibliothèque Discord en Rust, avec l'API de discord.js.**
 Stable, légère, et livrée avec un module musique (vocal chiffré DAVE).
 
-![Stars](https://img.shields.io/github/stars/9h09/Rust.cord?style=for-the-badge&logo=github&label=Stars&cacheSeconds=3600&v=2)
+![Stars](https://img.shields.io/github/stars/9h09/Rusty.cord?style=for-the-badge&logo=github&label=Stars&cacheSeconds=3600&v=2)
 ![Rust](https://img.shields.io/badge/rust-1.85%2B-orange?style=for-the-badge&logo=rust)
 ![Discord API](https://img.shields.io/badge/Discord%20API-v10-5865F2?style=for-the-badge&logo=discord&logoColor=white)
 ![Voice](https://img.shields.io/badge/voice-gateway%20v8%20%2B%20DAVE-5865F2?style=for-the-badge)
@@ -46,7 +46,7 @@ async fn main() -> rcord::Result<()> {
 
 ## Sommaire
 
-- [Pourquoi Rust.Cord ?](#pourquoi-rustcord-)
+- [Pourquoi Rusty.cord ?](#pourquoi-rustcord-)
 - [Installation](#installation)
 - [Démarrage rapide](#démarrage-rapide)
 - [Guide](#guide)
@@ -66,9 +66,9 @@ async fn main() -> rcord::Result<()> {
 - [Contribuer](#contribuer)
 - [Licence](#licence)
 
-## Pourquoi Rust.Cord ?
+## Pourquoi Rusty.cord ?
 
-discord.js est excellent, mais un bot Node tourne sur un runtime JavaScript, avec son ramasse-miettes et sa consommation mémoire. Rust.Cord reprend son API (noms, logique, builders) dans un binaire Rust natif.
+discord.js est excellent, mais un bot Node tourne sur un runtime JavaScript, avec son ramasse-miettes et sa consommation mémoire. Rusty.cord reprend son API (noms, logique, builders) dans un binaire Rust natif.
 
 **Stabilité**
 
@@ -93,13 +93,13 @@ discord.js est excellent, mais un bot Node tourne sur un runtime JavaScript, ave
 
 Prérequis : **Rust 1.85+** ([rustup.rs](https://rustup.rs)).
 
-> Le projet s'appelle **Rust.Cord**. Dans le code, la crate garde le nom court **`rcord`** (`use rcord::prelude::*`).
+> Le projet s'appelle **Rusty.cord**. Dans le code, la crate garde le nom court **`rcord`** (`use rcord::prelude::*`).
 
 ```toml
 [dependencies]
-rcord = { git = "https://github.com/9h09/Rust.cord" }
+rcord = { git = "https://github.com/9h09/Rusty.cord" }
 # avec la musique :
-# rcord = { git = "https://github.com/9h09/Rust.cord", features = ["voice"] }
+# rcord = { git = "https://github.com/9h09/Rusty.cord", features = ["voice"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 
@@ -126,7 +126,7 @@ winget install Gyan.FFmpeg yt-dlp.yt-dlp
 3. Invite le bot avec les scopes `bot` et `applications.commands`.
 
 ```bash
-git clone https://github.com/9h09/Rust.cord && cd Rust.cord
+git clone https://github.com/9h09/Rusty.cord && cd Rusty.cord
 DISCORD_TOKEN=ton_token DEV_GUILD_ID=id_de_ton_serveur cargo run --release -p exemple-bot
 ```
 
@@ -339,7 +339,7 @@ Client::builder(token, intents).voice(VoiceConfig {
 
 - **Gateway vocal v8** avec reprise de session (`seq_ack`) et UDP.
 - Chiffrement transport `aead_aes256_gcm_rtpsize` (accéléré par le processeur), avec `aead_xchacha20_poly1305_rtpsize` en secours.
-- **DAVE (chiffrement de bout en bout)** : obligatoire sur Discord depuis le 1er mars 2026. Il est implémenté avec la crate [`davey`](https://github.com/Snazzah/davey) (MLS), et Rust.Cord gère tout le protocole : opcodes 21 à 31, transitions, récupération après un commit invalide.
+- **DAVE (chiffrement de bout en bout)** : obligatoire sur Discord depuis le 1er mars 2026. Il est implémenté avec la crate [`davey`](https://github.com/Snazzah/davey) (MLS), et Rusty.cord gère tout le protocole : opcodes 21 à 31, transitions, récupération après un commit invalide.
 - Les déconnexions sont gérées : bot déplacé, migration de serveur vocal, expulsion.
 - Le décodage et l'encodage Opus sont faits par ffmpeg. Il n'y a pas de libopus à compiler.
 - Le volume et le seek relancent ffmpeg à la position courante, en réutilisant l'URL déjà résolue. C'est presque gratuit en CPU, avec une très courte coupure.
@@ -348,7 +348,7 @@ Client::builder(token, intents).voice(VoiceConfig {
 
 ## Correspondance avec discord.js
 
-| discord.js | Rust.Cord |
+| discord.js | Rusty.cord |
 |---|---|
 | `new Client({ intents })` + `login()` | `Client::builder(token, intents).build()?.start().await` |
 | `client.on(Events.X, fn)` | méthodes du trait `EventHandler` |
